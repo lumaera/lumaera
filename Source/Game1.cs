@@ -9,6 +9,8 @@ namespace Lumaera;
 public class Game1 : Game
 {
     private GraphicsDeviceManager _graphics;
+    private AudioEngine _audio;
+
     private BasicEffect _effect;
     private VertexPositionColor[] _vertices;
     private short[] _indices;
@@ -18,14 +20,13 @@ public class Game1 : Game
     public Game1()
     {
         _graphics = new GraphicsDeviceManager(this);
+        _audio = new AudioEngine();
         Content.RootDirectory = "Content";
         IsMouseVisible = true;
     }
 
     protected override void LoadContent()
     {
-        Console.WriteLine(NativeAudio.GetVersion());
-
         _effect = new BasicEffect(GraphicsDevice)
         {
 
@@ -66,6 +67,8 @@ public class Game1 : Game
             0, 4, 7, 0, 7, 3,
             1, 2, 6, 1, 6, 5
         ];
+
+        _audio.PlayMusic("C:\\Users\\Chris\\Desktop\\song.egg");
     }
 
     protected override void Update(GameTime gameTime)
@@ -103,4 +106,14 @@ public class Game1 : Game
 
         base.Draw(gameTime);
     }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _audio.Dispose();
+        }
+        base.Dispose(disposing);
+    }
+
 }
