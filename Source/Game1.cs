@@ -4,10 +4,14 @@ using Microsoft.Xna.Framework.Input;
 
 namespace Lumaera;
 
-public class Game1 : Microsoft.Xna.Framework.Game
+public class Game1 : Game
 {
     private GraphicsDeviceManager _graphics;
-    private SpriteBatch _spriteBatch;
+    private BasicEffect _effect;
+    private VertexPositionColor[] _vertices;
+    private short[] _indices;
+
+    private float _rotation;
 
     public Game1()
     {
@@ -16,39 +20,82 @@ public class Game1 : Microsoft.Xna.Framework.Game
         IsMouseVisible = true;
     }
 
-    protected override void Initialize()
-    {
-        // TODO: Add your initialization logic here
-
-        base.Initialize();
-    }
-
     protected override void LoadContent()
     {
-        _spriteBatch = new SpriteBatch(GraphicsDevice);
+        _effect = new BasicEffect(GraphicsDevice)
+        {
 
-        // TODO: use this.Content to load your game content here
+            VertexColorEnabled = true,
+            LightingEnabled = false,
+            View = Matrix.CreateLookAt(
+                new Vector3(3, 3, 5),
+                Vector3.Zero,
+                Vector3.Up
+            ),
+            Projection = Matrix.CreatePerspectiveFieldOfView(
+                MathHelper.ToRadians(45),
+                GraphicsDevice.Viewport.AspectRatio,
+                0.1f,
+                100f
+            )
+        };
+
+        _vertices =
+        [
+            new VertexPositionColor(new(-1, -1, -1), Color.Red),
+            new VertexPositionColor(new( 1, -1, -1), Color.Red),
+            new VertexPositionColor(new( 1,  1, -1), Color.Red),
+            new VertexPositionColor(new(-1,  1, -1), Color.Red),
+
+            new VertexPositionColor(new(-1, -1,  1), Color.Blue),
+            new VertexPositionColor(new( 1, -1,  1), Color.Blue),
+            new VertexPositionColor(new( 1,  1,  1), Color.Blue),
+            new VertexPositionColor(new(-1,  1,  1), Color.Blue)
+        ];
+
+        _indices =
+        [
+            0, 2, 1, 0, 3, 2,
+            4, 5, 6, 4, 6, 7,
+            0, 1, 5, 0, 5, 4,
+            2, 3, 7, 2, 7, 6,
+            0, 4, 7, 0, 7, 3,
+            1, 2, 6, 1, 6, 5
+        ];
     }
 
     protected override void Update(GameTime gameTime)
     {
-#if !__IOS__
         // Exit the game if the Back button (GamePad) or Escape key (Keyboard) is pressed.
-        // (iOS does not allow programmatically closing an app.)
         if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
             Exit();
-#endif
 
-        // TODO: Add your update logic here
+        _rotation += (float)gameTime.ElapsedGameTime.TotalSeconds;
+        _effect.World = Matrix.CreateRotationY(_rotation) * Matrix.CreateRotationX(_rotation * 0.5f);
 
         base.Update(gameTime);
     }
 
     protected override void Draw(GameTime gameTime)
     {
-        GraphicsDevice.Clear(Color.CornflowerBlue);
+        GraphicsDevice.Clear(Color.Black);
 
-        // TODO: Add your drawing code here
+        GraphicsDevice.DepthStencilState = DepthStencilState.Default;
+        GraphicsDevice.RasterizerState = RasterizerState.CullClockwise;
+
+        foreach (var pass in _effect.CurrentTechnique.Passes)
+        {
+            pass.Apply();
+            GraphicsDevice.DrawUserIndexedPrimitives(
+                PrimitiveType.TriangleList,
+                _vertices,
+                0,
+                _vertices.Length,
+                _indices,
+                0,
+                _indices.Length / 3
+            );
+        }
 
         base.Draw(gameTime);
     }
