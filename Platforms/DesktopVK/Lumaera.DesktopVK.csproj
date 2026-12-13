@@ -8,6 +8,8 @@
     <PublishReadyToRun>false</PublishReadyToRun>
     <TieredCompilation>false</TieredCompilation>
     <MonoGamePlatform>DesktopVK</MonoGamePlatform>
+    <PlatformTarget>x64</PlatformTarget>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <PropertyGroup>
     <ApplicationManifest>app.manifest</ApplicationManifest>
@@ -36,4 +38,16 @@
   <Import Project="..\..\Content\BuildContent.targets" />
   <!-- Generates Info.plist for a hand-packaged macOS .app bundle, when building for macOS. -->
   <Import Project="..\..\Resources\macOS\MacBundle.targets" Condition="$(RuntimeIdentifier.StartsWith('osx'))" />
+
+  <!-- Build and copy the native audio library -->
+  <Target Name="BuildNativeAudio" BeforeTargets="Build">
+    <Exec Command="cmake -S &quot;$(MSBuildProjectDirectory)\..\..\Native\Audio&quot; -B &quot;$(MSBuildProjectDirectory)\..\..\Native\Audio\build&quot;" />
+    <Exec Command="cmake --build &quot;$(MSBuildProjectDirectory)\..\..\Native\Audio\build&quot; --config $(Configuration)" />
+  </Target>
+  <Target Name="CopyNativeAudio" AfterTargets="Build">
+    <Copy
+      SourceFiles="$(MSBuildProjectDirectory)\..\..\Native\Audio\build\$(Configuration)\lumaera_audio.dll"
+      DestinationFolder="$(OutDir)"
+      SkipUnchangedFiles="true" />
+  </Target>
 </Project>

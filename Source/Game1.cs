@@ -1,6 +1,8 @@
+using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using Lumaera.Audio;
 
 namespace Lumaera;
 
@@ -22,6 +24,8 @@ public class Game1 : Game
 
     protected override void LoadContent()
     {
+        Console.WriteLine(NativeAudio.GetVersion());
+
         _effect = new BasicEffect(GraphicsDevice)
         {
 

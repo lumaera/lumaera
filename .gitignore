@@ -3,6 +3,9 @@
 [Oo]bj/
 artifacts/
 
+# CMake build output
+[Bb]uild/
+
 # Visual Studio
 .vs/
 *.user
