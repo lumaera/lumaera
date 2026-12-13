@@ -6,6 +6,24 @@ public sealed class AudioEngine : IDisposable
 {
     private nint _handle;
 
+    public ulong SampleTime
+    {
+        get
+        {
+            ObjectDisposedException.ThrowIf(_handle == 0, this);
+            return NativeAudio.GetTime(_handle);
+        }
+    }
+    public uint SampleRate
+    {
+        get
+        {
+            ObjectDisposedException.ThrowIf(_handle == 0, this);
+            return NativeAudio.GetSampleRate(_handle);
+        }
+    }
+    public TimeSpan Time => TimeSpan.FromSeconds(SampleTime / (double) SampleRate);
+
     public AudioEngine()
     {
         int result = NativeAudio.Create(out _handle);

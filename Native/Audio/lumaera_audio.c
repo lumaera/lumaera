@@ -64,6 +64,25 @@ void la_dispose(la_engine* engine)
     free(engine);
 }
 
+ma_uint64 la_get_time(la_engine* engine)
+{
+    if (engine == NULL)
+    {
+        return 0;
+    }
+
+    return ma_engine_get_time(&engine->engine);
+}
+
+ma_uint32 la_get_sample_rate(la_engine* engine)
+{
+    if (engine == NULL)
+    {
+        return 0;
+    }
+    return ma_engine_get_sample_rate(&engine->engine);
+}
+
 int la_music_play(la_engine* engine, const char* path)
 {
     if (engine == NULL || path == NULL || path[0] == '\0')
